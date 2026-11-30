@@ -1,0 +1,14 @@
+<% if (request.getAttribute("formError") != null) { %>
+<div class="workspace-notice notice-error" id="formFeedback" role="alert" tabindex="-1">
+  <strong>Please check your details</strong>
+  <p><%=com.pms.util.HtmlUtil.escape(String.valueOf(request.getAttribute("formError")))%> Your non-password entries have been kept.</p>
+  <% for (java.util.Map.Entry<String, String[]> entry : request.getParameterMap().entrySet()) {
+       String field = entry.getKey();
+       if (!field.toLowerCase(java.util.Locale.ROOT).contains("password") && !"csrfToken".equals(field) && entry.getValue().length > 0) { %>
+  <span hidden data-restore-field="<%=com.pms.util.HtmlUtil.escape(field)%>" data-restore-value="<%=com.pms.util.HtmlUtil.escape(entry.getValue()[0])%>"></span>
+  <% } } %>
+</div>
+<% } %>
+<% if (session.getAttribute("flashMessage") != null) { %>
+<div class="workspace-notice notice-success" role="status"><span aria-hidden="true">&#10003;</span><p><%=com.pms.util.HtmlUtil.escape(String.valueOf(session.getAttribute("flashMessage")))%></p><button type="button" data-dismiss-notice aria-label="Dismiss notification">&#215;</button></div>
+<% session.removeAttribute("flashMessage"); } %>

@@ -53,7 +53,7 @@ public class CommentDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return comments;
@@ -75,7 +75,7 @@ public class CommentDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return null;
@@ -98,11 +98,10 @@ public class CommentDAO {
 
             statement.setString(3, comment.getBody());
 
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -115,11 +114,10 @@ public class CommentDAO {
 
             statement.setInt(1, commentId);
 
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 }

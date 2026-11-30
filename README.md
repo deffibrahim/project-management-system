@@ -33,6 +33,50 @@ Most small teams keep track of their work in chats and sheets, and things get lo
 
 It is built with Java servlets and JSP on the backend, MySQL for the data, and runs on Tomcat. This repo is the **Review 2** version.
 
+## Review 2 demonstration
+
+The work is organized around the supplied 17-mark scheme:
+
+| Assessment | What to demonstrate | Where to explain it |
+|---|---|---|
+| Servlet Implementation — 10 marks | Login/logout, role dashboards, project and task CRUD, status updates, comments, validation and ownership checks | `controller/`, `filter/`, `TaskAccess`, and the request flow below |
+| Code Quality & Execution — 5 marks | Separate models/DAOs/views, prepared SQL, validated write results, atomic settings, safe error handling, repeatable build and tests | `dao/`, `util/`, `service/`, `pom.xml`, and the CI workflow |
+| Innovation / Extra Effort — 2 marks | Interactive Kanban with search, live deadline alerts, completion ring, workload board, preferences and accessible mobile navigation | `/kanban`, `/deadlines`, role dashboards, `/workload`, and shared workspace CSS/JS |
+
+The responsive interface uses a shared warm palette with readable form controls,
+keyboard focus, a skip link, mobile navigation focus management, reduced-motion
+support and light/dark themes. Forms retain non-password input after validation
+errors, show character counts and prevent repeated submissions. Dashboard numbers
+come from the signed-in user's permitted task records.
+
+### Request flow
+
+```mermaid
+flowchart LR
+    Browser --> Filters[Authentication and CSRF filters]
+    Filters --> Servlet[Servlet: validation and authorization]
+    Servlet --> DAO[DAO: prepared JDBC statements]
+    DAO --> DB[(MySQL)]
+    DB --> DAO
+    DAO --> Servlet
+    Servlet --> JSP[JSP: escaped HTML and shared UI]
+    JSP --> Browser
+```
+
+Servlets use GET for page loading and POST for changes. Successful changes redirect
+to a page, preventing a refresh from repeating the POST. Failed create/edit forms
+render with feedback and preserved entries. The status servlet changes only the
+status field and checks ownership again inside the SQL write.
+
+### Suggested demonstration order
+
+1. Log in as an admin and explain the live dashboard summary and database counts.
+2. Create a project and a task; show what happens with an invalid date or missing title.
+3. Log in as the assigned member, find the task on the board, change its status and comment.
+4. Show that another member cannot update that task or open admin user management.
+5. Show deadline groups, workload, theme controls and the navigation on a narrow screen.
+6. Run `mvn -Pmysql-it clean verify` against the disposable test database and show the reports.
+
 ## Screenshots
 
 Put the images in `docs/screenshots/` with the file names below.
@@ -67,7 +111,7 @@ Put the images in `docs/screenshots/` with the file names below.
 Other things:
 - Login and logout with sessions
 - Task priority (low to urgent), due dates and assignee
-- **Kanban board** (`/kanban`): tasks grouped into Pending, In progress and Completed. Each role sees only the tasks it is allowed to see
+- **Kanban board** (`/kanban`): searchable task columns with status updates. Each role sees and updates only the tasks it is allowed to access
 - **Due-date alerts** (`/deadlines`): overdue tasks, tasks due in the next 3 days, and open tasks with no due date, calculated live from the task records
 - Workload page showing how many open tasks each person has
 - Profile page and personal preferences (landing page, hide completed tasks)
@@ -124,6 +168,57 @@ There are 6 tables: `users`, `projects`, `tasks`, `system_settings`, `task_comme
 
 The full script is in [`database/schema.sql`](database/schema.sql).
 
+```mermaid
+erDiagram
+    USERS o|--o{ PROJECTS : manages
+    PROJECTS ||--o{ TASKS : contains
+    USERS o|--o{ TASKS : assigned
+    TASKS ||--o{ TASK_COMMENTS : discussion
+    USERS o|--o{ TASK_COMMENTS : writes
+    USERS ||--o| USER_PREFERENCES : configures
+    USERS {
+        int user_id PK
+        string email UK
+        string password
+        string role
+    }
+    PROJECTS {
+        int project_id PK
+        int manager_id FK
+        string status
+    }
+    TASKS {
+        int task_id PK
+        int project_id FK
+        int assignee_id FK
+        string status
+        string priority
+        date due_date
+    }
+    TASK_COMMENTS {
+        int comment_id PK
+        int task_id FK
+        int user_id FK
+        string body
+    }
+    USER_PREFERENCES {
+        int user_id PK,FK
+        string landing_page
+        boolean hide_completed
+    }
+    SYSTEM_SETTINGS {
+        int setting_id PK
+        string setting_name UK
+        string setting_value
+    }
+```
+
+Foreign keys preserve these relationships: deleting a project cascades to its
+tasks and comments; deleting a user clears manager/assignee/comment-author links
+and removes that user's preferences. The application requires reassignment before
+deleting users with managed projects or assigned tasks. Role, status and priority
+checks restrict allowed database values; emails and setting names are unique.
+
 ## How to run
 
 **You need:** JDK 17, Tomcat 10.1 (Tomcat 9 will not work because of the jakarta packages), XAMPP for MySQL, and Maven (IntelliJ already has one inside).
@@ -133,7 +228,9 @@ The full script is in [`database/schema.sql`](database/schema.sql).
 1. Open `start-pms.bat` and check that the Tomcat and XAMPP paths at the top match your computer.
 2. Double click it.
 
-It starts MySQL, creates the database if it is missing, builds the project, puts it in Tomcat and opens the browser. Use `stop-pms.bat` to shut it down.
+It starts MySQL, creates the database if it is missing, applies missing Review 2
+tables/columns, builds the project, puts it in Tomcat and opens the browser. A failed
+build stops deployment. Use `stop-pms.bat` to shut it down.
 
 ### Manual way
 
@@ -158,8 +255,11 @@ By default the app connects to `jdbc:mysql://localhost:3306/pms_db` as `root` wi
 | Team member | john@pms.com | member123 |
 | Team member | sarah@pms.com | member123 |
 
+See [testing and security configuration](docs/testing-and-security.md) for automated
+HTTP/MySQL integration tests, database error handling, and HTTPS deployment settings.
+
 ## Planned for later
 
-- Charts on the dashboards
+- Historical trend charts (the dashboards currently show live completion and deadline counts)
 - File attachments on tasks
 - Activity log

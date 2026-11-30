@@ -70,6 +70,7 @@ public class TaskDetailServlet extends BaseServlet {
         }
 
         request.setAttribute("task", task);
+        request.setAttribute("activity", new com.pms.dao.TaskActivityDAO().recentForTask(taskId));
         request.setAttribute("project", projectDAO.getProjectById(task.getProjectId()));
         request.setAttribute("assignee",
                 task.getAssigneeId() > 0 ? userDAO.getUserById(task.getAssigneeId()) : null);

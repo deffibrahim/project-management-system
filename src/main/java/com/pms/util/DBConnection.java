@@ -1,8 +1,9 @@
 package com.pms.util;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 /**
  * Creates database connections.
@@ -18,6 +19,8 @@ import java.sql.SQLException;
  * works out of the box with a fresh local XAMPP / MySQL installation.
  */
 public class DBConnection {
+    private static HikariDataSource pool;
+    private static boolean closed;
 
     private static final String URL =
             setting("PMS_DB_URL", "jdbc:mysql://localhost:3306/pms_db");
@@ -35,11 +38,46 @@ public class DBConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("MySQL JDBC Driver not found", e);
+        return dataSource().getConnection();
+    }
+
+    private static synchronized HikariDataSource dataSource() throws SQLException {
+        if (closed) throw new SQLException("Application database pool is closed", "08003");
+        if (pool != null) return pool;
+        // Update result validation relies on matched rows, including unchanged rows.
+        if (URL.matches("(?is).*?(?:[?&])useAffectedRows=true(?:&.*)?$")) {
+            throw new SQLException("useAffectedRows=true is not supported", "08001");
         }
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        try {
+            HikariConfig config = new HikariConfig();
+            config.setPoolName("PMS-Database");
+            // Resolve the driver inside this web application's class loader on the first request.
+            config.setDriverClassName("com.mysql.cj.jdbc.Driver");
+            config.setJdbcUrl(URL);
+            config.setUsername(USER);
+            config.setPassword(PASSWORD);
+            config.setMaximumPoolSize(integerSetting("PMS_DB_POOL_SIZE", 10, 1, 50));
+            config.setMinimumIdle(1);
+            config.setConnectionTimeout(integerSetting("PMS_DB_CONNECTION_TIMEOUT_MS", 5000, 250, 30000));
+            config.setValidationTimeout(1000);
+            config.setInitializationFailTimeout(-1);
+            config.addDataSourceProperty("connectTimeout", "5000");
+            config.addDataSourceProperty("socketTimeout", "15000");
+            pool = new HikariDataSource(config);
+            return pool;
+        } catch (RuntimeException exception) {
+            throw new SQLException("Invalid database pool configuration", "08001", exception);
+        }
+    }
+
+    private static int integerSetting(String name, int fallback, int minimum, int maximum) {
+        int value = Integer.parseInt(setting(name, String.valueOf(fallback)));
+        if (value < minimum || value > maximum) throw new IllegalArgumentException(name + " is out of range");
+        return value;
+    }
+
+    public static synchronized void close() {
+        closed = true;
+        if (pool != null) pool.close();
     }
 }

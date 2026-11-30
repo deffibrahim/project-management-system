@@ -70,7 +70,7 @@ for /f "usebackq" %%C in (`mysql.exe -u root --batch --skip-column-names -e "SEL
 if not defined HAS_ROWS goto db_seed
 popd
 echo       pms_db already set up.
-goto build
+goto db_upgrade
 
 :db_schema
 echo       Creating pms_db tables...
@@ -82,6 +82,32 @@ mysql.exe -u root < "%~dp0database\sample_data.sql"
 if errorlevel 1 goto db_fail
 popd
 echo       Database ready.
+goto db_upgrade
+
+:db_upgrade
+rem Review 1 databases need the Review 2 columns and tables before deployment.
+pushd "%XAMPP_DIR%\mysql\bin"
+mysql.exe -u root -e "SELECT priority FROM pms_db.tasks LIMIT 0" >nul 2>&1
+if not errorlevel 1 goto db_comments
+echo       Adding task priorities...
+mysql.exe -u root < "%~dp0database\migration_01_task_priority.sql"
+if errorlevel 1 goto db_fail
+:db_comments
+mysql.exe -u root -e "SELECT comment_id FROM pms_db.task_comments LIMIT 0" >nul 2>&1
+if not errorlevel 1 goto db_preferences
+echo       Adding task comments...
+mysql.exe -u root < "%~dp0database\migration_02_task_comments.sql"
+if errorlevel 1 goto db_fail
+:db_preferences
+mysql.exe -u root -e "SELECT user_id FROM pms_db.user_preferences LIMIT 0" >nul 2>&1
+if not errorlevel 1 goto db_upgrade_done
+echo       Adding user preferences...
+mysql.exe -u root < "%~dp0database\migration_03_user_preferences.sql"
+if errorlevel 1 goto db_fail
+:db_upgrade_done
+mysql.exe -u root < "%~dp0database\migration_04_task_activity.sql"
+if errorlevel 1 goto db_fail
+popd
 goto build
 
 :db_skip
@@ -115,12 +141,12 @@ if defined MVN goto run_maven
 echo       Could not download Maven - check your internet connection.
 
 :build_nomaven
-echo       Maven not found - using the existing WAR if there is one.
-goto deploy
+echo [ERROR] Maven not found - deployment stopped. Install Maven or build from IntelliJ.
+goto fail
 
 :build_failed
-echo [WARNING] Maven build failed - see the messages above.
-goto deploy
+echo [ERROR] Maven build failed - deployment stopped. See the messages above.
+goto fail
 
 rem ---------- 4. Deploy + Tomcat ----------
 :deploy

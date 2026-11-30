@@ -78,34 +78,7 @@ public class ListTasksServlet extends HttpServlet {
             return;
         }
 
-        // Optional filter from the workload board: ?assignee=<user id> (0 = unassigned).
-        String assigneeParam = request.getParameter("assignee");
-
-        if (assigneeParam != null && !"TEAM_MEMBER".equals(role)) {
-
-            try {
-
-                final int assigneeId = Integer.parseInt(assigneeParam.trim());
-
-                tasks.removeIf(t -> t.getAssigneeId() != assigneeId);
-
-                String label = "Unassigned";
-
-                if (assigneeId > 0) {
-
-                    User assignee = new UserDAO().getUserById(assigneeId);
-
-                    label = assignee != null ? assignee.getName() : "User #" + assigneeId;
-                }
-
-                request.setAttribute("assigneeFilter", assigneeId);
-                request.setAttribute("assigneeFilterLabel", label);
-
-            } catch (NumberFormatException e) {
-                // Ignore a malformed filter and show everything.
-            }
-        }
-
+        request.setAttribute("visibleTaskCount", tasks.size());
         // Preference: hide completed tasks (can be overridden with ?showCompleted=1).
         boolean hidePref =
                 new UserPreferencesDAO().getPreferences(user.getUserId()).isHideCompleted();
@@ -114,7 +87,9 @@ public class ListTasksServlet extends HttpServlet {
 
         int hiddenCompleted = 0;
 
-        if (hidePref && !showCompleted) {
+        boolean hideCompleted = "0".equals(request.getParameter("showCompleted"))
+                || (hidePref && !showCompleted && !"COMPLETED".equals(request.getParameter("status")));
+        if (hideCompleted) {
 
             int before = tasks.size();
 
@@ -127,6 +102,14 @@ public class ListTasksServlet extends HttpServlet {
         request.setAttribute("showingCompleted", showCompleted);
         request.setAttribute("hiddenCompleted", hiddenCompleted);
 
+        com.pms.util.TaskFilters filters = new com.pms.util.TaskFilters(
+                request.getParameter("q"), request.getParameter("status"), request.getParameter("priority"),
+                request.getParameter("project"), "TEAM_MEMBER".equals(role) ? null : request.getParameter("assignee"), request.getParameter("sort"));
+        tasks = filters.apply(tasks);
+        request.setAttribute("taskFilters", filters);
+        request.setAttribute("filterProjects", "PROJECT_MANAGER".equals(role)
+                ? new com.pms.dao.ProjectDAO().getProjectsByManagerId(user.getUserId()) : new com.pms.dao.ProjectDAO().getAllProjects());
+        if (!"TEAM_MEMBER".equals(role)) request.setAttribute("filterAssignees", new UserDAO().getAllUsers());
         request.setAttribute("tasks", tasks);
 
         request.getRequestDispatcher(

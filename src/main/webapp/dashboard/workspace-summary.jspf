@@ -1,0 +1,31 @@
+<% if (request.getAttribute("workspaceSummary") != null) {
+    com.pms.model.WorkspaceSummary pulse = (com.pms.model.WorkspaceSummary) request.getAttribute("workspaceSummary");
+    com.pms.model.User pulseUser = (com.pms.model.User) session.getAttribute("user");
+%>
+<section class="workspace-pulse" aria-labelledby="pulseHeading">
+  <div class="pulse-intro">
+    <p class="pulse-eyebrow">YOUR WORKSPACE / <%=java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", java.util.Locale.ENGLISH))%></p>
+    <h2 id="pulseHeading">A clearer view of your work.</h2>
+    <p>Welcome back, <%=com.pms.util.HtmlUtil.escape(pulseUser.getName())%>. <%=pulse.getTotal() == 0 ? "Start with a project, then break it into tasks." : "Here is what needs your attention today."%></p>
+    <div class="pulse-actions">
+      <a class="btn btn-primary" href="${pageContext.request.contextPath}/kanban">Open task board <span aria-hidden="true">&#8599;</span></a>
+      <% if (!"TEAM_MEMBER".equals(pulseUser.getRole())) { %>
+      <a class="btn btn-secondary" href="${pageContext.request.contextPath}/tasks/create">+ New task</a>
+      <% } else { %>
+      <a class="btn btn-secondary" href="${pageContext.request.contextPath}/tasks">My tasks</a>
+      <% } %>
+    </div>
+  </div>
+  <div class="pulse-completion">
+    <div class="completion-ring" style="--completion:<%=pulse.getCompletionPercent()%>%" role="img" aria-label="<%=pulse.getCompleted()%> of <%=pulse.getTotal()%> tasks completed">
+      <div><strong><%=pulse.getCompletionPercent()%><span>%</span></strong><small>complete</small></div>
+    </div>
+    <p><strong><%=pulse.getCompleted()%> of <%=pulse.getTotal()%></strong> tasks completed</p>
+  </div>
+  <div class="pulse-metrics">
+    <a href="${pageContext.request.contextPath}/deadlines" class="pulse-metric pulse-late"><span class="pulse-metric-icon" aria-hidden="true">!</span><div><strong><%=pulse.getOverdue()%></strong><span>Overdue tasks</span></div><span class="pulse-arrow" aria-hidden="true">&#8599;</span></a>
+    <a href="${pageContext.request.contextPath}/deadlines" class="pulse-metric"><span class="pulse-metric-icon" aria-hidden="true">&#9719;</span><div><strong><%=pulse.getDueSoon()%></strong><span>Due within 3 days</span></div><span class="pulse-arrow" aria-hidden="true">&#8599;</span></a>
+    <a href="${pageContext.request.contextPath}/kanban" class="pulse-metric"><span class="pulse-metric-icon" aria-hidden="true">&#8594;</span><div><strong><%=pulse.getInProgress()%></strong><span>Tasks in progress</span></div><span class="pulse-arrow" aria-hidden="true">&#8599;</span></a>
+  </div>
+</section>
+<% } %>

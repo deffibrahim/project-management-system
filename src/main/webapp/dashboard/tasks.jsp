@@ -50,6 +50,7 @@
     }
 %>
 
+<% if (request.getAttribute("taskFilters") == null) { response.sendRedirect(request.getContextPath() + "/tasks"); return; } %>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -788,6 +789,7 @@
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/ui-polish.css">
 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace.css">
 </head>
 
 
@@ -1080,6 +1082,8 @@
              ================================================= -->
 
         <div class="page-content">
+<%@ include file="ui-feedback.jspf" %>
+
 
 
             <div class="tasks-page">
@@ -1196,101 +1200,7 @@
                      SEARCH + FILTER
                      ================================================= -->
 
-                <%
-                    Boolean hidePrefAttr = (Boolean) request.getAttribute("hideCompletedPref");
-                    Boolean showingCompletedAttr = (Boolean) request.getAttribute("showingCompleted");
-                    Integer hiddenCompletedAttr = (Integer) request.getAttribute("hiddenCompleted");
-
-                    boolean hidePref = hidePrefAttr != null && hidePrefAttr;
-                    boolean showingCompleted = showingCompletedAttr != null && showingCompletedAttr;
-                    int hiddenCompleted = hiddenCompletedAttr != null ? hiddenCompletedAttr : 0;
-                %>
-
-                <% if (request.getAttribute("assigneeFilter") != null) { %>
-
-                    <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.9rem;">
-                        Showing tasks for
-                        <strong><%= HtmlUtil.escape((String) request.getAttribute("assigneeFilterLabel")) %></strong>
-                        only.
-                        <a href="${pageContext.request.contextPath}/tasks">Clear filter</a>
-                        &middot;
-                        <a href="${pageContext.request.contextPath}/workload">Back to workload</a>
-                    </p>
-
-                <% } %>
-
-                <% if (hidePref && !showingCompleted) { %>
-
-                    <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.9rem;">
-                        <%= hiddenCompleted %> completed
-                        <%= hiddenCompleted == 1 ? "task is" : "tasks are" %> hidden
-                        (your preference).
-                        <a href="${pageContext.request.contextPath}/tasks?showCompleted=1">Show completed</a>
-                    </p>
-
-                <% } else if (hidePref) { %>
-
-                    <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.9rem;">
-                        Showing completed tasks.
-                        <a href="${pageContext.request.contextPath}/tasks">Hide completed</a>
-                    </p>
-
-                <% } %>
-
-                <div class="task-toolbar">
-
-
-                    <div class="task-toolbar-left">
-
-
-                        <input type="text"
-                               id="taskSearch"
-                               class="task-search"
-                               placeholder="Search tasks by title or description...">
-
-
-                        <select id="taskFilter"
-                                class="task-filter">
-
-                            <option value="ALL">
-                                All Statuses
-                            </option>
-
-                            <option value="PENDING">
-                                Pending
-                            </option>
-
-                            <option value="IN_PROGRESS">
-                                In Progress
-                            </option>
-
-                            <option value="COMPLETED">
-                                Completed
-                            </option>
-
-                        </select>
-
-
-                    </div>
-
-
-                    <div class="task-results-count"
-                         id="taskResultsCount">
-
-                        <%= totalTasks %>
-                        <%= totalTasks == 1
-                                ? "task"
-                                : "tasks" %>
-
-                    </div>
-
-
-                </div>
-
-
-                <!-- =================================================
-                     TASKS
-                     ================================================= -->
+<%@ include file="task-filters.jspf" %>
 
                 <% if (tasks == null || tasks.isEmpty()) { %>
 
@@ -1309,8 +1219,8 @@
 
 
                         <p>
-                            There are currently no tasks available
-                            for your account.
+                            <%=Integer.valueOf(0).equals(request.getAttribute("visibleTaskCount")) ? "Your assigned tasks will appear here when work is added." : "No tasks match these filters. Try a broader search or clear the filters."%>
+                            <a href="${pageContext.request.contextPath}/tasks">Clear filters</a>
                         </p>
 
 
@@ -1903,166 +1813,12 @@
            TASK SEARCH + FILTER
            ================================================= */
 
-        const searchInput =
-            document.getElementById(
-                "taskSearch"
-            );
-
-        const statusFilter =
-            document.getElementById(
-                "taskFilter"
-            );
-
-        const taskCards =
-            document.querySelectorAll(
-                ".task-card"
-            );
-
-        const resultCount =
-            document.getElementById(
-                "taskResultsCount"
-            );
-
-        const noResults =
-            document.getElementById(
-                "noTaskResults"
-            );
-
-
-        function filterTasks() {
-
-            const searchValue =
-                searchInput
-                    ? searchInput.value
-                        .trim()
-                        .toLowerCase()
-                    : "";
-
-
-            const selectedStatus =
-                statusFilter
-                    ? statusFilter.value
-                    : "ALL";
-
-
-            let visibleCount =
-                0;
-
-
-            taskCards.forEach(
-                function (card) {
-
-                    const title =
-                        card.dataset.title
-                            || "";
-
-                    const description =
-                        card.dataset.description
-                            || "";
-
-                    const status =
-                        card.dataset.status
-                            || "";
-
-
-                    const matchesSearch =
-                        title.includes(
-                            searchValue
-                        ) ||
-                        description.includes(
-                            searchValue
-                        );
-
-
-                    const matchesStatus =
-                        selectedStatus === "ALL" ||
-                        status === selectedStatus;
-
-
-                    if (
-                        matchesSearch &&
-                        matchesStatus
-                    ) {
-
-                        card.classList.remove(
-                            "hidden"
-                        );
-
-                        visibleCount++;
-
-                    } else {
-
-                        card.classList.add(
-                            "hidden"
-                        );
-
-                    }
-
-                }
-            );
-
-
-            if (resultCount) {
-
-                resultCount.textContent =
-                    visibleCount +
-                    (
-                        visibleCount === 1
-                            ? " task"
-                            : " tasks"
-                    );
-
-            }
-
-
-            if (noResults) {
-
-                if (
-                    visibleCount === 0
-                ) {
-
-                    noResults.classList.add(
-                        "visible"
-                    );
-
-                } else {
-
-                    noResults.classList.remove(
-                        "visible"
-                    );
-
-                }
-
-            }
-
-        }
-
-
-        if (searchInput) {
-
-            searchInput.addEventListener(
-                "input",
-                filterTasks
-            );
-
-        }
-
-
-        if (statusFilter) {
-
-            statusFilter.addEventListener(
-                "change",
-                filterTasks
-            );
-
-        }
-
-
     })();
 
 </script>
 
 
+<script src="${pageContext.request.contextPath}/js/workspace.js" defer></script>
 </body>
 
 </html>

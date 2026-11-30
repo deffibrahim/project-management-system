@@ -264,17 +264,12 @@ public class SettingsServlet extends BaseServlet {
         boolean membersCanComment = request.getParameter("membersCanComment") != null;
         boolean maintenance = request.getParameter("maintenanceMode") != null;
 
-        boolean ok =
-                settingsDAO.saveValue(AppSettings.SESSION_TIMEOUT_MINUTES,
-                        String.valueOf(timeout))
-                && settingsDAO.saveValue(AppSettings.MIN_PASSWORD_LENGTH,
-                        String.valueOf(minLength))
-                && settingsDAO.saveValue(AppSettings.PM_CAN_CREATE_PROJECTS,
-                        String.valueOf(pmCanCreate))
-                && settingsDAO.saveValue(AppSettings.MEMBERS_CAN_COMMENT,
-                        String.valueOf(membersCanComment))
-                && settingsDAO.saveValue(AppSettings.MAINTENANCE_MODE,
-                        String.valueOf(maintenance));
+        boolean ok = settingsDAO.saveValues(java.util.Map.of(
+                AppSettings.SESSION_TIMEOUT_MINUTES, String.valueOf(timeout),
+                AppSettings.MIN_PASSWORD_LENGTH, String.valueOf(minLength),
+                AppSettings.PM_CAN_CREATE_PROJECTS, String.valueOf(pmCanCreate),
+                AppSettings.MEMBERS_CAN_COMMENT, String.valueOf(membersCanComment),
+                AppSettings.MAINTENANCE_MODE, String.valueOf(maintenance)));
 
         if (!ok) {
             redirect(request, response, "system", "error",

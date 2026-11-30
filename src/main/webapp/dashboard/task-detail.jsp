@@ -262,6 +262,7 @@
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/ui-polish.css">
 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace.css">
 </head>
 
 <body>
@@ -425,6 +426,8 @@
         </header>
 
         <div class="page-content">
+<%@ include file="ui-feedback.jspf" %>
+
 
             <div class="task-detail-page">
 
@@ -479,6 +482,19 @@
 
                     </div>
 
+                    <form class="task-status-form" action="${pageContext.request.contextPath}/tasks/status" method="post">
+                        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                        <input type="hidden" name="taskId" value="<%=task.getTaskId()%>">
+                        <input type="hidden" name="returnTo" value="DETAIL">
+                        <label for="detailStatus">Update task status</label>
+                        <select name="status" id="detailStatus">
+                            <option value="PENDING" <%= "PENDING".equals(status) ? "selected" : "" %>>Pending</option>
+                            <option value="IN_PROGRESS" <%= "IN_PROGRESS".equals(status) ? "selected" : "" %>>In progress</option>
+                            <option value="COMPLETED" <%= "COMPLETED".equals(status) ? "selected" : "" %>>Completed</option>
+                        </select>
+                        <button type="submit">Save status</button>
+                    </form>
+
                     <div class="detail-actions">
 
                         <a class="btn btn-primary"
@@ -496,6 +512,8 @@
                 </div>
 
                 <!-- ================= COMMENTS ================= -->
+
+                <%@ include file="task-activity.jspf" %>
 
                 <div class="detail-card" id="comments">
 
@@ -856,5 +874,6 @@
 
 </script>
 
+<script src="${pageContext.request.contextPath}/js/workspace.js" defer></script>
 </body>
 </html>

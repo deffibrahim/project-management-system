@@ -57,6 +57,8 @@ public class TeamMemberDashboardServlet extends HttpServlet {
 
         request.setAttribute("tasks", tasks);
 
+        request.setAttribute("workspaceSummary", new com.pms.model.WorkspaceSummary(tasks));
+
         request.getRequestDispatcher(
                 "/dashboard/team-member.jsp"
         ).forward(request, response);

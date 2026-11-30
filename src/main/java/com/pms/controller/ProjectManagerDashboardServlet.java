@@ -64,6 +64,8 @@ public class ProjectManagerDashboardServlet extends HttpServlet {
         request.setAttribute("projects", projects);
         request.setAttribute("tasks", tasks);
 
+        request.setAttribute("workspaceSummary", new com.pms.model.WorkspaceSummary(tasks));
+
         request.getRequestDispatcher(
                 "/dashboard/project-manager.jsp"
         ).forward(request, response);

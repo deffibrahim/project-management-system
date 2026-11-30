@@ -245,6 +245,7 @@
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/ui-polish.css">
 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace.css">
 </head>
 
 <body>
@@ -408,6 +409,8 @@
         </header>
 
         <div class="page-content">
+<%@ include file="ui-feedback.jspf" %>
+
 
             <div class="settings-page">
 
@@ -995,5 +998,6 @@
 
 </script>
 
+<script src="${pageContext.request.contextPath}/js/workspace.js" defer></script>
 </body>
 </html>

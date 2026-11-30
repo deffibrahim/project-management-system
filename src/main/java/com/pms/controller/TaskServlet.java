@@ -80,7 +80,7 @@ public class TaskServlet extends BaseServlet {
             if (title == null || title.trim().isEmpty() || title.trim().length() > 150 || (description != null && description.length() > 2000)) { response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid task details."); return; }
             Task task = new Task(); task.setTitle(title.trim()); task.setDescription(description == null ? "" : description.trim());
             task.setProjectId(projectId); task.setAssigneeId(assigneeId == null ? 0 : assigneeId); task.setStatus("PENDING");
-            if (!taskDAO.createTask(task)) { response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Task could not be created."); return; }
+            if (!taskDAO.createTask(task, user)) { response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Task could not be created."); return; }
             response.sendRedirect(request.getContextPath() + "/tasks/list?projectId=" + projectId); return;
         }
         Integer taskId = positiveId(request.getParameter("id"));
@@ -98,7 +98,7 @@ public class TaskServlet extends BaseServlet {
             }
             task.setTitle(title.trim()); task.setDescription(description == null ? "" : description.trim());
             if (assigneeId != null) task.setAssigneeId(assigneeId); if (status != null) task.setStatus(status);
-            if (!taskDAO.updateTask(task)) { response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Task could not be updated."); return; }
+            if (!taskDAO.updateTask(task, user)) { response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Task could not be updated."); return; }
         } else if ("delete".equals(action)) {
             if (!"ADMIN".equals(user.getRole())) { response.sendError(HttpServletResponse.SC_FORBIDDEN, "Only administrators can delete tasks."); return; }
             if (!taskDAO.deleteTask(taskId)) { response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Task could not be deleted."); return; }

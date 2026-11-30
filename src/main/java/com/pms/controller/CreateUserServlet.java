@@ -218,6 +218,7 @@ public class CreateUserServlet extends HttpServlet {
         boolean created = userDAO.createUser(user);
 
         if (created) {
+            session.setAttribute("flashMessage", "User created.");
 
             response.sendRedirect(
                     request.getContextPath() + "/users"

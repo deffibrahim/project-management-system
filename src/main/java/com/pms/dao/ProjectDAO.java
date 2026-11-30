@@ -32,11 +32,10 @@ public class ProjectDAO {
 
             statement.setString(6, project.getStatus());
 
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -75,7 +74,7 @@ public class ProjectDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return null;
@@ -115,7 +114,7 @@ public class ProjectDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return projects;
@@ -146,11 +145,10 @@ public class ProjectDAO {
             statement.setString(6, project.getStatus());
             statement.setInt(7, project.getProjectId());
 
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -164,11 +162,10 @@ public class ProjectDAO {
 
             statement.setInt(1, projectId);
 
-            return statement.executeUpdate() > 0;
+            return statement.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -210,7 +207,7 @@ public class ProjectDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return projects;

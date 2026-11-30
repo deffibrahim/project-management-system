@@ -808,6 +808,7 @@
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/ui-polish.css">
 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace.css">
 </head>
 
 
@@ -1100,6 +1101,8 @@
              ================================================= -->
 
         <div class="page-content">
+<%@ include file="ui-feedback.jspf" %>
+
 
 
             <div class="projects-page">
@@ -1421,13 +1424,13 @@
                                      TITLE
                                      =============================== -->
 
-                                <h2 class="project-title">
+                                <h2 class="project-title"><a href="${pageContext.request.contextPath}/projects/view?id=<%=project.getProjectId()%>">
 
                                     <%= HtmlUtil.escape(
                                             project.getTitle()
                                     ) %>
 
-                                </h2>
+                                </a></h2>
 
 
                                 <p class="project-description">
@@ -2038,6 +2041,7 @@
 </script>
 
 
+<script src="${pageContext.request.contextPath}/js/workspace.js" defer></script>
 </body>
 
 </html>

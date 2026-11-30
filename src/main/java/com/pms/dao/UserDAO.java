@@ -51,7 +51,9 @@ public class UserDAO {
                         String hashedPassword =
                                 PasswordUtil.hashPassword(password);
 
-                        updatePassword(user.getUserId(), hashedPassword);
+                        if (!updatePassword(conn, user.getUserId(), hashedPassword)) {
+                            return null;
+                        }
 
                         user.setPassword(hashedPassword);
 
@@ -75,28 +77,26 @@ public class UserDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return null;
     }
 
-    private boolean updatePassword(int userId, String hashedPassword) {
+    private boolean updatePassword(Connection conn, int userId, String hashedPassword) {
 
         String sql =
                 "UPDATE users SET password = ? WHERE user_id = ?";
 
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, hashedPassword);
             ps.setInt(2, userId);
 
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -116,11 +116,10 @@ public class UserDAO {
             ps.setString(3, hashedPassword);
             ps.setString(4, user.getRole());
 
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -150,7 +149,7 @@ public class UserDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return null;
@@ -180,7 +179,7 @@ public class UserDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return users;
@@ -205,11 +204,10 @@ public class UserDAO {
                 ps.setString(3, user.getRole());
                 ps.setInt(4, user.getUserId());
 
-                return ps.executeUpdate() > 0;
+                return ps.executeUpdate() == 1;
 
             } catch (SQLException e) {
-                e.printStackTrace();
-                return false;
+                throw new DataAccessException(e);
             }
         }
 
@@ -234,11 +232,10 @@ public class UserDAO {
             ps.setString(4, user.getRole());
             ps.setInt(5, user.getUserId());
 
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 
@@ -252,11 +249,10 @@ public class UserDAO {
 
             ps.setInt(1, userId);
 
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 }

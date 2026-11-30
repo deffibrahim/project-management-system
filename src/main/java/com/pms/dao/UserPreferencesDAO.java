@@ -39,7 +39,7 @@ public class UserPreferencesDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException(e);
         }
 
         return prefs;
@@ -59,11 +59,11 @@ public class UserPreferencesDAO {
             statement.setString(2, prefs.getLandingPage());
             statement.setBoolean(3, prefs.isHideCompleted());
 
-            return statement.executeUpdate() > 0;
+            int count = statement.executeUpdate();
+            return count == 1 || count == 2;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException(e);
         }
     }
 }

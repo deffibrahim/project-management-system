@@ -1,0 +1,9 @@
+<section class="detail-card activity-section" aria-labelledby="activityHeading">
+  <div class="section-heading"><h3 id="activityHeading">Activity history</h3><span class="scope-note">Latest 50 changes</span></div>
+  <% java.util.List<com.pms.model.TaskActivity> history = (java.util.List<com.pms.model.TaskActivity>) request.getAttribute("activity");
+     if (history == null || history.isEmpty()) { %>
+  <div class="feature-empty"><strong>No changes recorded yet</strong><p>New status, assignment and detail changes will appear here with the person and time. Older changes were not recorded.</p></div>
+  <% } else { %><ol class="activity-timeline"><% for (com.pms.model.TaskActivity event : history) { %>
+  <li><span class="activity-marker" aria-hidden="true"></span><div><div class="activity-meta"><strong><%=com.pms.util.HtmlUtil.escape(event.getActorName())%></strong><time datetime="<%=event.getCreatedAt().toLocalDateTime()%>"><%=event.getCreatedAt().toLocalDateTime().format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm",java.util.Locale.ENGLISH))%></time></div><span class="activity-action"><%=com.pms.util.HtmlUtil.escape(event.getAction().replace('_',' ').toLowerCase(java.util.Locale.ENGLISH))%></span><p><%=com.pms.util.HtmlUtil.escape(event.getDetail())%></p></div></li>
+  <% } %></ol><% } %>
+</section>

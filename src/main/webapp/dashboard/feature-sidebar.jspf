@@ -10,7 +10,7 @@
     <% String featureRole = currentUser == null || currentUser.getRole() == null ? "TEAM_MEMBER" : currentUser.getRole().toUpperCase();
        String featureDashboard = "ADMIN".equals(featureRole) ? "/dashboard/admin" : ("PROJECT_MANAGER".equals(featureRole) ? "/dashboard/project-manager" : "/dashboard/team-member"); %>
     <a href="<%=ctx + featureDashboard%>" class="sidebar-link"><span class="sidebar-icon">&#9632;</span>Dashboard</a>
-    <a href="<%=ctx%>/projects" class="sidebar-link"><span class="sidebar-icon">&#128193;</span>Projects</a>
+    <a href="<%=ctx%>/projects" class="sidebar-link <%= "projects".equals(activeFeature) ? "active" : "" %>"><span class="sidebar-icon">&#128193;</span>Projects</a>
     <a href="<%=ctx%>/tasks" class="sidebar-link"><span class="sidebar-icon">&#9745;</span>Tasks</a>
     <a href="<%=ctx%>/kanban" class="sidebar-link <%= "kanban".equals(activeFeature) ? "active" : "" %>" <%= "kanban".equals(activeFeature) ? "aria-current=\"page\"" : "" %>><span class="sidebar-icon">&#9638;</span>Kanban board</a>
     <a href="<%=ctx%>/deadlines" class="sidebar-link <%= "deadlines".equals(activeFeature) ? "active" : "" %>" <%= "deadlines".equals(activeFeature) ? "aria-current=\"page\"" : "" %>><span class="sidebar-icon">&#9200;</span>Due-date alerts</a>

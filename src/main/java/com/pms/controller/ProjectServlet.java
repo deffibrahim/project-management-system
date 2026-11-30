@@ -54,17 +54,8 @@ public class ProjectServlet extends BaseServlet {
         }
         if ("/detail".equals(action)) {
             Integer id = positiveId(request.getParameter("id"));
-            if (id == null) { response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid project ID."); return; }
-            Project project = projectDAO.getProjectById(id);
-            if (project == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND, "Project not found."); return; }
-            if (!canView(user, project)) { response.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
-            List<Task> tasks = new com.pms.dao.TaskDAO().getTasksByProjectId(id);
-            if ("TEAM_MEMBER".equals(user.getRole())) {
-                tasks.removeIf(task -> task.getAssigneeId() != user.getUserId());
-            }
-            request.setAttribute("project", project);
-            request.setAttribute("tasks", tasks);
-            request.getRequestDispatcher("/dashboard/project-detail.jsp").forward(request, response);
+            if (id == null) { response.sendError(400, "Invalid project ID."); return; }
+            response.sendRedirect(request.getContextPath() + "/projects/view?id=" + id);
             return;
         }
         response.sendError(HttpServletResponse.SC_NOT_FOUND);

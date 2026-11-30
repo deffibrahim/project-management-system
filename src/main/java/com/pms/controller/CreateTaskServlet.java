@@ -342,7 +342,7 @@ public class CreateTaskServlet extends HttpServlet {
             try {
 
                 task.setDueDate(
-                        Date.valueOf(dueDate.trim())
+                        com.pms.util.InputDates.parse(dueDate.trim())
                 );
 
             } catch (IllegalArgumentException e) {
@@ -356,9 +356,10 @@ public class CreateTaskServlet extends HttpServlet {
         }
 
         boolean created =
-                taskDAO.createTask(task);
+                taskDAO.createTask(task, currentUser);
 
         if (created) {
+            session.setAttribute("flashMessage", "Task created. It is ready on your task board.");
 
             response.sendRedirect(
                     request.getContextPath() + "/tasks"

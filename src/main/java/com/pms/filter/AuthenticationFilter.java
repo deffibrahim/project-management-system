@@ -39,6 +39,10 @@ public class AuthenticationFilter implements Filter {
         httpResponse.setHeader("X-Frame-Options", "DENY");
         httpResponse.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         httpResponse.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+        httpResponse.setHeader("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+        if (httpRequest.isSecure()) {
+            httpResponse.setHeader("Strict-Transport-Security", "max-age=31536000");
+        }
 
         HttpSession session =
                 httpRequest.getSession(false);
@@ -58,6 +62,7 @@ public class AuthenticationFilter implements Filter {
                 path.equals("/index.html")
                         || path.equals("/login")
                         || path.equals("/logout")
+                        || path.startsWith("/js/")
                         || path.startsWith("/css/");
 
         if (publicPage) {

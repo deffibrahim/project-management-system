@@ -403,7 +403,7 @@ public class UpdateTaskServlet extends HttpServlet {
             try {
 
                 parsedDueDate =
-                        Date.valueOf(dueDate.trim());
+                        com.pms.util.InputDates.parse(dueDate.trim());
 
             } catch (IllegalArgumentException e) {
 
@@ -434,9 +434,10 @@ public class UpdateTaskServlet extends HttpServlet {
         task.setDueDate(parsedDueDate);
 
         boolean updated =
-                taskDAO.updateTask(task);
+                taskDAO.updateTask(task, currentUser);
 
         if (updated) {
+            session.setAttribute("flashMessage", "Task details saved.");
 
             response.sendRedirect(
                     request.getContextPath() + "/tasks"

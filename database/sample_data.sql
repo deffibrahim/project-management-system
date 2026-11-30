@@ -1,6 +1,6 @@
 -- =======================================================
 -- Project Management System (PMS)
--- Seed & Sample Data (Review 1)
+-- Seed & Sample Data (Review 2)
 -- =======================================================
 
 USE pms_db;
@@ -35,10 +35,10 @@ ON DUPLICATE KEY UPDATE title=VALUES(title), description=VALUES(description), st
 INSERT INTO tasks (task_id, project_id, title, description, assignee_id, status, priority, due_date) VALUES
 (1, 1, 'Design Dashboard Wireframes', 'Create responsive wireframes and layout structures for desktop and tablet screens.', 3, 'COMPLETED', 'HIGH', '2026-09-15'),
 (2, 1, 'Implement Role-Based Access Filter', 'Enforce URL interception and session authorization for Admin, Manager, and Member routes.', 3, 'COMPLETED', 'HIGH', '2026-09-25'),
-(3, 1, 'Construct Project CRUD Servlets', 'Build servlets handling creation, editing, status changes, and deletion of projects.', 4, 'IN_PROGRESS', 'URGENT', '2026-10-15'),
-(4, 1, 'Design Task Status Toggle UI', 'Add quick status update actions on member dashboards to transition pending tasks.', 4, 'IN_PROGRESS', 'MEDIUM', '2026-10-20'),
-(5, 2, 'Draft API Specification Document', 'Define OpenAPI / Swagger schemas for client authentication and project endpoints.', 3, 'PENDING', 'MEDIUM', '2026-11-05'),
-(6, 2, 'Database Connection Pool Integration', 'Benchmark and evaluate HikariCP connection pooling for production readiness.', 4, 'PENDING', 'LOW', '2026-11-12'),
+(3, 1, 'Construct Project CRUD Servlets', 'Build servlets handling creation, editing, status changes, and deletion of projects.', 4, 'IN_PROGRESS', 'URGENT', DATE_SUB(CURDATE(), INTERVAL 2 DAY)),
+(4, 1, 'Design Task Status Toggle UI', 'Add quick status update actions on member dashboards to transition pending tasks.', 4, 'IN_PROGRESS', 'MEDIUM', CURDATE()),
+(5, 2, 'Draft API Specification Document', 'Define OpenAPI / Swagger schemas for client authentication and project endpoints.', 3, 'PENDING', 'MEDIUM', DATE_ADD(CURDATE(), INTERVAL 3 DAY)),
+(6, 2, 'Database Connection Pool Integration', 'Benchmark and evaluate HikariCP connection pooling for production readiness.', 4, 'PENDING', 'LOW', NULL),
 (7, 3, 'Remediate OWASP Top 10 Vulnerabilities', 'Ensure CSRF token coverage and input sanitization against SQL injection and XSS.', 3, 'COMPLETED', 'HIGH', '2026-09-20')
 ON DUPLICATE KEY UPDATE title=VALUES(title), status=VALUES(status), priority=VALUES(priority);
 
@@ -47,8 +47,8 @@ ON DUPLICATE KEY UPDATE title=VALUES(title), status=VALUES(status), priority=VAL
 -- -------------------------------------------------------
 INSERT INTO system_settings (setting_id, setting_name, setting_value) VALUES
 (1, 'Application Name', 'Project Management System (PMS)'),
-(2, 'Version', '1.0.0-REVIEW-1'),
+(2, 'Version', '1.0.0-REVIEW-2'),
 (3, 'Default Page Size', '10'),
 (4, 'Support Email', 'support@pms.internal'),
-(5, 'Review Milestone', 'Review 1 - Architecture, CRUD & Security Hardening')
+(5, 'Review Milestone', 'Review 2 - Servlet Workflows, Database Integration & Responsive UI')
 ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value);

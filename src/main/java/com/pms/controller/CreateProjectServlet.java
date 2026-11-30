@@ -220,7 +220,7 @@ public class CreateProjectServlet extends HttpServlet {
         if (startDate != null && !startDate.trim().isEmpty()) {
 
             try {
-                parsedStartDate = Date.valueOf(startDate.trim());
+                parsedStartDate = com.pms.util.InputDates.parse(startDate.trim());
                 project.setStartDate(parsedStartDate);
 
             } catch (IllegalArgumentException e) {
@@ -239,7 +239,7 @@ public class CreateProjectServlet extends HttpServlet {
         if (endDate != null && !endDate.trim().isEmpty()) {
 
             try {
-                parsedEndDate = Date.valueOf(endDate.trim());
+                parsedEndDate = com.pms.util.InputDates.parse(endDate.trim());
                 project.setEndDate(parsedEndDate);
 
             } catch (IllegalArgumentException e) {
@@ -333,6 +333,7 @@ public class CreateProjectServlet extends HttpServlet {
         boolean created = projectDAO.createProject(project);
 
         if (created) {
+            session.setAttribute("flashMessage", "Project created. You can now add tasks to it.");
 
             response.sendRedirect(
                     request.getContextPath() + "/projects"

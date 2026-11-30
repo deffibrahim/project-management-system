@@ -189,7 +189,7 @@ public class UpdateProjectServlet extends HttpServlet {
 
             try {
                 parsedStartDate =
-                        Date.valueOf(startDate.trim());
+                        com.pms.util.InputDates.parse(startDate.trim());
 
             } catch (IllegalArgumentException e) {
 
@@ -209,7 +209,7 @@ public class UpdateProjectServlet extends HttpServlet {
 
             try {
                 parsedEndDate =
-                        Date.valueOf(endDate.trim());
+                        com.pms.util.InputDates.parse(endDate.trim());
 
             } catch (IllegalArgumentException e) {
 
@@ -307,6 +307,7 @@ public class UpdateProjectServlet extends HttpServlet {
                 projectDAO.updateProject(project);
 
         if (updated) {
+            session.setAttribute("flashMessage", "Project details saved.");
 
             response.sendRedirect(
                     request.getContextPath() + "/projects"

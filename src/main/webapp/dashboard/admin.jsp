@@ -43,6 +43,7 @@
           href="${pageContext.request.contextPath}/css/dashboard.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/ui-polish.css">
 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace.css">
 </head>
 
 <body>
@@ -255,6 +256,9 @@
              ================================================= -->
 
         <div class="page-content">
+<%@ include file="ui-feedback.jspf" %>
+<%@ include file="workspace-summary.jspf" %>
+
 
 
             <!-- =================================================
@@ -760,6 +764,7 @@
 </script>
 
 
+<script src="${pageContext.request.contextPath}/js/workspace.js" defer></script>
 </body>
 
 </html>

@@ -119,6 +119,8 @@ public class AdminDashboardServlet extends HttpServlet {
         request.setAttribute("totalInProgressTasks", totalInProgressTasks);
         request.setAttribute("totalCompletedTasks", totalCompletedTasks);
 
+        request.setAttribute("workspaceSummary", new com.pms.model.WorkspaceSummary(tasks));
+
         request.getRequestDispatcher(
                 "/dashboard/admin.jsp"
         ).forward(request, response);
