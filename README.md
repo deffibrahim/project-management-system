@@ -35,8 +35,6 @@ It is built with Java servlets and JSP on the backend, MySQL for the data, and r
 
 ## Review 2 demonstration
 
-The work is organized around the supplied 17-mark scheme:
-
 The responsive interface uses a shared warm palette with readable form controls,
 keyboard focus, a skip link, mobile navigation focus management, reduced-motion
 support and light/dark themes. Forms retain non-password input after validation
