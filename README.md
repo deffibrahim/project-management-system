@@ -37,12 +37,6 @@ It is built with Java servlets and JSP on the backend, MySQL for the data, and r
 
 The work is organized around the supplied 17-mark scheme:
 
-| Assessment | What to demonstrate | Where to explain it |
-|---|---|---|
-| Servlet Implementation — 10 marks | Login/logout, role dashboards, project and task CRUD, status updates, comments, validation and ownership checks | `controller/`, `filter/`, `TaskAccess`, and the request flow below |
-| Code Quality & Execution — 5 marks | Separate models/DAOs/views, prepared SQL, validated write results, atomic settings, safe error handling, repeatable build and tests | `dao/`, `util/`, `service/`, `pom.xml`, and the CI workflow |
-| Innovation / Extra Effort — 2 marks | Interactive Kanban with search, live deadline alerts, completion ring, workload board, preferences and accessible mobile navigation | `/kanban`, `/deadlines`, role dashboards, `/workload`, and shared workspace CSS/JS |
-
 The responsive interface uses a shared warm palette with readable form controls,
 keyboard focus, a skip link, mobile navigation focus management, reduced-motion
 support and light/dark themes. Forms retain non-password input after validation
